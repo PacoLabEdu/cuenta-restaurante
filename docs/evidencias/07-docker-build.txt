@@ -1,0 +1,55 @@
+STEP 1/11: FROM python:3.13-slim
+STEP 2/11: ENV PYTHONDONTWRITEBYTECODE=1     PYTHONUNBUFFERED=1
+--> 0acc5ab933b2
+STEP 3/11: WORKDIR /app
+--> 769ca7eed273
+STEP 4/11: COPY requirements.txt .
+--> 98e2bd39693d
+STEP 5/11: RUN pip install --no-cache-dir -r requirements.txt
+Collecting Flask==3.1.3 (from -r requirements.txt (line 1))
+  Downloading flask-3.1.3-py3-none-any.whl.metadata (3.2 kB)
+Collecting gunicorn==27.0.1 (from -r requirements.txt (line 2))
+  Downloading gunicorn-27.0.1-py3-none-any.whl.metadata (5.6 kB)
+Collecting blinker>=1.9.0 (from Flask==3.1.3->-r requirements.txt (line 1))
+  Downloading blinker-1.9.0-py3-none-any.whl.metadata (1.6 kB)
+Collecting click>=8.1.3 (from Flask==3.1.3->-r requirements.txt (line 1))
+  Downloading click-8.5.1-py3-none-any.whl.metadata (2.6 kB)
+Collecting itsdangerous>=2.2.0 (from Flask==3.1.3->-r requirements.txt (line 1))
+  Downloading itsdangerous-2.2.0-py3-none-any.whl.metadata (1.9 kB)
+Collecting jinja2>=3.1.2 (from Flask==3.1.3->-r requirements.txt (line 1))
+  Downloading jinja2-3.1.6-py3-none-any.whl.metadata (2.9 kB)
+Collecting markupsafe>=2.1.1 (from Flask==3.1.3->-r requirements.txt (line 1))
+  Downloading markupsafe-3.0.4-cp313-cp313-manylinux2014_aarch64.manylinux_2_17_aarch64.manylinux_2_28_aarch64.whl.metadata (2.7 kB)
+Collecting werkzeug>=3.1.0 (from Flask==3.1.3->-r requirements.txt (line 1))
+  Downloading werkzeug-3.1.9-py3-none-any.whl.metadata (4.1 kB)
+Downloading flask-3.1.3-py3-none-any.whl (103 kB)
+Downloading gunicorn-27.0.1-py3-none-any.whl (263 kB)
+Downloading blinker-1.9.0-py3-none-any.whl (8.5 kB)
+Downloading click-8.5.1-py3-none-any.whl (126 kB)
+Downloading itsdangerous-2.2.0-py3-none-any.whl (16 kB)
+Downloading jinja2-3.1.6-py3-none-any.whl (134 kB)
+Downloading markupsafe-3.0.4-cp313-cp313-manylinux2014_aarch64.manylinux_2_17_aarch64.manylinux_2_28_aarch64.whl (24 kB)
+Downloading werkzeug-3.1.9-py3-none-any.whl (228 kB)
+Installing collected packages: markupsafe, itsdangerous, gunicorn, click, blinker, werkzeug, jinja2, Flask
+
+Successfully installed Flask-3.1.3 blinker-1.9.0 click-8.5.1 gunicorn-27.0.1 itsdangerous-2.2.0 jinja2-3.1.6 markupsafe-3.0.4 werkzeug-3.1.9
+WARNING: Running pip as the 'root' user can result in broken permissions and conflicting behaviour with the system package manager, possibly rendering your system unusable. It is recommended to use a virtual environment instead: https://pip.pypa.io/warnings/venv. Use the --root-user-action option if you know what you are doing and want to suppress this warning.
+
+[notice] A new release of pip is available: 26.2.2 -> 26.3
+[notice] To update, run: pip install --upgrade pip
+--> 8c6808475a46
+STEP 6/11: COPY cuenta/ cuenta/
+--> cd84db6d6578
+STEP 7/11: RUN useradd --create-home appuser
+--> 7ca326254c41
+STEP 8/11: USER appuser
+--> 43825d144bc1
+STEP 9/11: EXPOSE 5000
+--> 1e3df81895d0
+STEP 10/11: HEALTHCHECK --interval=30s --timeout=3s --retries=3   CMD python -c "import urllib.request; urllib.request.urlopen('http://127.0.0.1:5000/salud')"
+--> 4a0e362cd8b3
+STEP 11/11: CMD ["gunicorn", "--bind", "0.0.0.0:5000", "--workers", "2", "cuenta.app:app"]
+COMMIT cuenta-restaurante:1.0
+--> 14aef147cbbb
+Successfully tagged localhost/cuenta-restaurante:1.0
+14aef147cbbb60c658ce21281c517760a6649cfc0eb5f15ebfc573cf1e0e5f0e
