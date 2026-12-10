@@ -28,7 +28,7 @@ jobs:
           --cov-fail-under=90 --junitxml=reportes/junit.xml
       - name: Guardar reportes
         if: always()
-        uses: actions/upload-artifact@v5
+        uses: actions/upload-artifact@v6
         with:
           name: reportes-de-pruebas
           path: reportes/
