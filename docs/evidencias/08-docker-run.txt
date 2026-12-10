@@ -1,0 +1,23 @@
+$ podman --version
+podman version 6.0.2
+$ podman build --format docker -t cuenta-restaurante:1.0 .   (ver 07-docker-build.txt)
+$ podman run -d --name cuenta -p 8080:5000 cuenta-restaurante:1.0
+$ podman ps --filter name=cuenta
+CONTAINER ID              IMAGE                                         STATUS                               PORTS                               NAMES
+a845e1c3f137              localhost/cuenta-restaurante:1.0              Up 44 seconds (healthy)              0.0.0.0:8080->5000/tcp              cuenta
+
+$ curl http://localhost:8080/salud
+{"estado":"ok"}
+
+
+$ podman logs cuenta
+[2026-12-10 06:18:17 +0000] [1] [INFO] Starting gunicorn 27.0.1
+[2026-12-10 06:18:17 +0000] [1] [INFO] Listening at: http://0.0.0.0:5000 (1)
+[2026-12-10 06:18:17 +0000] [1] [INFO] Using worker: sync
+[2026-12-10 06:18:17 +0000] [4] [INFO] Booting worker with pid: 4
+[2026-12-10 06:18:17 +0000] [5] [INFO] Booting worker with pid: 5
+[2026-12-10 06:18:17 +0000] [1] [INFO] Control socket listening at /home/appuser/.gunicorn/gunicorn.ctl
+
+$ podman images cuenta-restaurante
+REPOSITORY                                TAG                     IMAGE ID                  SIZE
+localhost/cuenta-restaurante              1.0                     14aef147cbbb              155 MB

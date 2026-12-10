@@ -1,0 +1,120 @@
+============================= test session starts ==============================
+platform darwin -- Python 3.14.6, pytest-9.2.0, pluggy-1.7.0 -- /Users/diegopaco/Documents/GitHub/CONTINENTAL/Arq. Empresarial/Construccion de Software/Examen Final/cuenta-restaurante/.venv/bin/python3.14
+cachedir: .pytest_cache
+rootdir: /Users/diegopaco/Documents/GitHub/CONTINENTAL/Arq. Empresarial/Construccion de Software/Examen Final/cuenta-restaurante
+configfile: pytest.ini
+testpaths: tests
+plugins: cov-7.1.0
+collecting ... collected 24 items
+
+tests/test_calculadora.py::test_cp01_a_dinero_acepta_montos_validos[12.50-esperado0] PASSED [  4%]
+tests/test_calculadora.py::test_cp01_a_dinero_acepta_montos_validos[12,50-esperado1] PASSED [  8%]
+tests/test_calculadora.py::test_cp01_a_dinero_acepta_montos_validos[0-esperado2] PASSED [ 12%]
+tests/test_calculadora.py::test_cp02_a_dinero_rechaza_texto_no_numerico[] PASSED [ 16%]
+tests/test_calculadora.py::test_cp02_a_dinero_rechaza_texto_no_numerico[abc] PASSED [ 20%]
+tests/test_calculadora.py::test_cp02_a_dinero_rechaza_texto_no_numerico[1.2.3] PASSED [ 25%]
+tests/test_calculadora.py::test_cp03_a_dinero_rechaza_montos_negativos PASSED [ 29%]
+tests/test_calculadora.py::test_cp04_subtotal_de_cuenta_vacia_es_cero PASSED [ 33%]
+tests/test_calculadora.py::test_cp05_subtotal_multiplica_precio_por_cantidad PASSED [ 37%]
+tests/test_calculadora.py::test_cp06_subtotal_suma_centimos_sin_error_de_redondeo FAILED [ 41%]
+tests/test_calculadora.py::test_cp07_item_rechaza_cantidad_menor_a_uno[0] PASSED [ 45%]
+tests/test_calculadora.py::test_cp07_item_rechaza_cantidad_menor_a_uno[-1] PASSED [ 50%]
+tests/test_calculadora.py::test_cp08_desglose_igv_de_118_soles FAILED    [ 54%]
+tests/test_calculadora.py::test_cp09_base_mas_igv_reconstruye_el_total FAILED [ 58%]
+tests/test_calculadora.py::test_cp10_propina_dentro_del_rango[0-esperado0] PASSED [ 62%]
+tests/test_calculadora.py::test_cp10_propina_dentro_del_rango[10-esperado1] PASSED [ 66%]
+tests/test_calculadora.py::test_cp10_propina_dentro_del_rango[30-esperado2] PASSED [ 70%]
+tests/test_calculadora.py::test_cp11_propina_fuera_del_rango_es_rechazada[-1] PASSED [ 75%]
+tests/test_calculadora.py::test_cp11_propina_fuera_del_rango_es_rechazada[31] PASSED [ 79%]
+tests/test_calculadora.py::test_cp12_division_exacta_entre_dos PASSED    [ 83%]
+tests/test_calculadora.py::test_cp13_division_no_pierde_centimos FAILED  [ 87%]
+tests/test_calculadora.py::test_cp14_division_rechaza_personas_fuera_de_rango[0] PASSED [ 91%]
+tests/test_calculadora.py::test_cp14_division_rechaza_personas_fuera_de_rango[51] PASSED [ 95%]
+tests/test_calculadora.py::test_cp15_calcular_cuenta_completa FAILED     [100%]
+
+=================================== FAILURES ===================================
+____________ test_cp06_subtotal_suma_centimos_sin_error_de_redondeo ____________
+
+    def test_cp06_subtotal_suma_centimos_sin_error_de_redondeo():
+        # Experimento E1: 0.10 + 0.20 debe ser exactamente 0.30 soles.
+        items = [Item("Pan", a_dinero("0.10"), 1), Item("Mantequilla", a_dinero("0.20"), 1)]
+>       assert subtotal(items) == Decimal("0.30")
+E       AssertionError: assert 0.30000000000000004 == Decimal('0.30')
+E        +  where 0.30000000000000004 = subtotal([Item(nombre='Pan', precio=0.1, cantidad=1), Item(nombre='Mantequilla', precio=0.2, cantidad=1)])
+E        +  and   Decimal('0.30') = Decimal('0.30')
+
+tests/test_calculadora.py:65: AssertionError
+_____________________ test_cp08_desglose_igv_de_118_soles ______________________
+
+    def test_cp08_desglose_igv_de_118_soles():
+>       assert desglosar_igv(Decimal("118.00")) == (Decimal("100.00"), Decimal("18.00"))
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_calculadora.py:77: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+total = Decimal('118.00')
+
+    def desglosar_igv(total):
+>       base = round(total / (1 + TASA_IGV), 2)
+                     ^^^^^^^^^^^^^^^^^^^^^^
+E       TypeError: unsupported operand type(s) for /: 'decimal.Decimal' and 'float'
+
+cuenta/calculadora.py:49: TypeError
+_________________ test_cp09_base_mas_igv_reconstruye_el_total __________________
+
+    def test_cp09_base_mas_igv_reconstruye_el_total():
+>       base, igv = desglosar_igv(Decimal("10.00"))
+                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_calculadora.py:81: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+total = Decimal('10.00')
+
+    def desglosar_igv(total):
+>       base = round(total / (1 + TASA_IGV), 2)
+                     ^^^^^^^^^^^^^^^^^^^^^^
+E       TypeError: unsupported operand type(s) for /: 'decimal.Decimal' and 'float'
+
+cuenta/calculadora.py:49: TypeError
+____________________ test_cp13_division_no_pierde_centimos _____________________
+
+    def test_cp13_division_no_pierde_centimos():
+        # Experimento E2: 100 / 3 = 33.333... ; la suma de las partes debe ser 100.00.
+        partes = dividir(Decimal("100.00"), 3)
+>       assert sum(partes) == Decimal("100.00")
+E       AssertionError: assert Decimal('99.99') == Decimal('100.00')
+E        +  where Decimal('99.99') = sum([Decimal('33.33'), Decimal('33.33'), Decimal('33.33')])
+E        +  and   Decimal('100.00') = Decimal('100.00')
+
+tests/test_calculadora.py:111: AssertionError
+______________________ test_cp15_calcular_cuenta_completa ______________________
+
+    def test_cp15_calcular_cuenta_completa():
+        items = [Item("Lomo saltado", Decimal("25.00"), 2), Item("Inca Kola", Decimal("9.00"), 2)]
+>       r = calcular_cuenta(items, propina_porcentaje=10, personas=4)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_calculadora.py:125: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+cuenta/calculadora.py:67: in calcular_cuenta
+    base, igv = desglosar_igv(consumo)
+                ^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+total = Decimal('68.00')
+
+    def desglosar_igv(total):
+>       base = round(total / (1 + TASA_IGV), 2)
+                     ^^^^^^^^^^^^^^^^^^^^^^
+E       TypeError: unsupported operand type(s) for /: 'decimal.Decimal' and 'float'
+
+cuenta/calculadora.py:49: TypeError
+=========================== short test summary info ============================
+FAILED tests/test_calculadora.py::test_cp06_subtotal_suma_centimos_sin_error_de_redondeo
+FAILED tests/test_calculadora.py::test_cp08_desglose_igv_de_118_soles - TypeE...
+FAILED tests/test_calculadora.py::test_cp09_base_mas_igv_reconstruye_el_total
+FAILED tests/test_calculadora.py::test_cp13_division_no_pierde_centimos - Ass...
+FAILED tests/test_calculadora.py::test_cp15_calcular_cuenta_completa - TypeEr...
+========================= 5 failed, 19 passed in 0.05s =========================

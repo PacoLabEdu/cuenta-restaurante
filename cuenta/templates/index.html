@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Cuenta Restaurante</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='estilos.css') }}">
+</head>
+<body>
+  <header class="cabecera">
+    <h1>Cuenta Restaurante</h1>
+    <p>Calcule el consumo, el IGV, la propina y cuánto paga cada comensal.</p>
+  </header>
+
+  <main class="contenido">
+    <form method="post" class="panel" novalidate>
+      <h2>Pedido de la mesa</h2>
+      <table class="carta">
+        <thead><tr><th>Plato o bebida</th><th class="num">Precio</th><th class="num">Cantidad</th></tr></thead>
+        <tbody>
+        {% for clave, nombre, precio in carta %}
+          <tr>
+            <td><label for="{{ clave }}">{{ nombre }}</label></td>
+            <td class="num">S/ {{ precio }}</td>
+            <td class="num"><input id="{{ clave }}" name="{{ clave }}" type="number" min="0" max="20"
+                 value="{{ valores.get(clave, '0') }}"></td>
+          </tr>
+        {% endfor %}
+        </tbody>
+      </table>
+
+      <div class="opciones">
+        <label>Propina (%)
+          <input name="propina" type="number" min="0" max="30" value="{{ valores.get('propina', '10') }}">
+        </label>
+        <label>Personas
+          <input name="personas" type="number" min="1" max="50" value="{{ valores.get('personas', '1') }}">
+        </label>
+      </div>
+      <button type="submit">Calcular cuenta</button>
+    </form>
+
+    <section class="panel resultado" aria-live="polite">
+      <h2>Resumen</h2>
+      {% if error %}
+        <p class="error" role="alert">{{ error }}</p>
+      {% elif resumen %}
+        <ul class="detalle">
+          {% for item in items %}
+            <li><span>{{ item.cantidad }} × {{ item.nombre }}</span><span>S/ {{ item.importe }}</span></li>
+          {% endfor %}
+        </ul>
+        <dl class="montos">
+          <dt>Consumo (IGV incluido)</dt><dd>S/ {{ resumen.consumo }}</dd>
+          <dt class="sec">Base imponible</dt><dd class="sec">S/ {{ resumen.base_imponible }}</dd>
+          <dt class="sec">IGV 18 %</dt><dd class="sec">S/ {{ resumen.igv }}</dd>
+          <dt>Propina {{ propina_pct }} %</dt><dd>S/ {{ resumen.propina }}</dd>
+          <dt class="total">Total a pagar</dt><dd class="total">S/ {{ resumen.total }}</dd>
+        </dl>
+        <h3>Pago por persona</h3>
+        <ol class="personas">
+          {% for parte in resumen.por_persona %}<li>S/ {{ parte }}</li>{% endfor %}
+        </ol>
+      {% else %}
+        <p class="vacio">Ingrese las cantidades del pedido y pulse «Calcular cuenta».</p>
+      {% endif %}
+    </section>
+  </main>
+
+  <footer class="pie">Construcción de Software · Examen Final · Diego Franklin Paco Paucar</footer>
+</body>
+</html>
