@@ -1,7 +1,13 @@
-"""Lógica de cálculo de la cuenta de un restaurante (primera versión con float)."""
-from dataclasses import dataclass
+"""Lógica de cálculo de la cuenta de un restaurante.
 
-TASA_IGV = 0.18
+Los montos se manejan con Decimal (aritmética decimal exacta) y se redondean
+al céntimo con ROUND_HALF_UP, como en un comprobante de pago.
+"""
+from dataclasses import dataclass
+from decimal import ROUND_HALF_UP, Decimal, InvalidOperation
+
+TASA_IGV = Decimal("0.18")
+CENTIMO = Decimal("0.01")
 PROPINA_MAXIMA = 30
 PERSONAS_MAXIMAS = 50
 
@@ -10,56 +16,68 @@ class ErrorDeCuenta(ValueError):
     """Dato inválido ingresado por el usuario."""
 
 
+def redondear(monto):
+    return Decimal(monto).quantize(CENTIMO, rounding=ROUND_HALF_UP)
+
+
 @dataclass(frozen=True)
 class Item:
     nombre: str
-    precio: float
+    precio: Decimal
     cantidad: int
 
     def __post_init__(self):
         if self.cantidad < 1:
             raise ErrorDeCuenta("La cantidad debe ser al menos 1.")
 
+    @property
+    def importe(self):
+        return self.precio * self.cantidad
+
 
 @dataclass(frozen=True)
 class Resumen:
-    consumo: float
-    base_imponible: float
-    igv: float
-    propina: float
-    total: float
+    consumo: Decimal
+    base_imponible: Decimal
+    igv: Decimal
+    propina: Decimal
+    total: Decimal
     por_persona: list
 
 
 def a_dinero(texto):
+    """Convierte el texto ingresado (punto o coma decimal) en soles."""
     try:
-        valor = float(str(texto).strip().replace(",", "."))
-    except ValueError:
+        valor = Decimal(str(texto).strip().replace(",", "."))
+    except InvalidOperation:
         raise ErrorDeCuenta(f"Monto inválido: {texto!r}") from None
+    if not valor.is_finite():
+        raise ErrorDeCuenta(f"Monto inválido: {texto!r}")
     if valor < 0:
         raise ErrorDeCuenta("El monto no puede ser negativo.")
-    return valor
+    return redondear(valor)
 
 
 def subtotal(items):
-    return sum(i.precio * i.cantidad for i in items)
+    return redondear(sum((i.importe for i in items), Decimal("0")))
 
 
 def desglosar_igv(total):
-    base = round(total / (1 + TASA_IGV), 2)
-    return base, round(total - base, 2)
+    """Separa la base imponible y el IGV de un total que ya incluye el impuesto."""
+    base = redondear(total / (1 + TASA_IGV))
+    return base, total - base
 
 
 def calcular_propina(total, porcentaje):
     if not 0 <= porcentaje <= PROPINA_MAXIMA:
         raise ErrorDeCuenta("La propina debe estar entre 0 % y 30 %.")
-    return round(total * porcentaje / 100, 2)
+    return redondear(total * Decimal(porcentaje) / 100)
 
 
 def dividir(total, personas):
     if not 1 <= personas <= PERSONAS_MAXIMAS:
         raise ErrorDeCuenta("Las personas deben estar entre 1 y 50.")
-    return [round(total / personas, 2)] * personas
+    return [redondear(total / personas)] * personas
 
 
 def calcular_cuenta(items, propina_porcentaje=0, personas=1):
