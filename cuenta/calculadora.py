@@ -77,7 +77,11 @@ def calcular_propina(total, porcentaje):
 def dividir(total, personas):
     if not 1 <= personas <= PERSONAS_MAXIMAS:
         raise ErrorDeCuenta("Las personas deben estar entre 1 y 50.")
-    return [redondear(total / personas)] * personas
+    # Reparto exacto: todos pagan la parte truncada al céntimo y los céntimos
+    # sobrantes se asignan uno a uno a las primeras personas.
+    centimos = int(total / CENTIMO)
+    parte, sobrante = divmod(centimos, personas)
+    return [(parte + (1 if i < sobrante else 0)) * CENTIMO for i in range(personas)]
 
 
 def calcular_cuenta(items, propina_porcentaje=0, personas=1):
