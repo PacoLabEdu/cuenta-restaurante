@@ -1,0 +1,66 @@
+name: CI
+
+on:
+  push:
+    branches: [main, develop, "feature/**"]
+  pull_request:
+    branches: [main, develop]
+
+env:
+  # El registro de contenedores exige el nombre de la imagen en minúsculas.
+  IMAGEN: ghcr.io/pacolabedu/cuenta-restaurante
+
+jobs:
+  pruebas:
+    name: Pruebas unitarias y cobertura
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.13"
+          cache: pip
+      - name: Instalar dependencias
+        run: pip install -r requirements-dev.txt
+      - name: Ejecutar pruebas (mínimo 90 % de cobertura)
+        run: >
+          pytest --cov=cuenta --cov-report=term-missing --cov-report=html:reportes/cobertura
+          --cov-fail-under=90 --junitxml=reportes/junit.xml
+      - name: Guardar reportes
+        if: always()
+        uses: actions/upload-artifact@v5
+        with:
+          name: reportes-de-pruebas
+          path: reportes/
+
+  docker:
+    name: Construir, probar y publicar imagen Docker
+    needs: pruebas
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write
+    steps:
+      - uses: actions/checkout@v5
+      - name: Construir imagen
+        run: docker build -t $IMAGEN:${{ github.sha }} .
+      - name: Prueba de humo del contenedor
+        run: |
+          docker run -d --name cuenta -p 8080:5000 $IMAGEN:${{ github.sha }}
+          for i in $(seq 1 20); do curl -fs http://localhost:8080/salud && break; sleep 1; done
+          curl -fs http://localhost:8080/salud | grep '"estado":"ok"'
+          curl -fs -X POST -d "lomo=2&incakola=2&propina=10&personas=4" http://localhost:8080/ | grep "S/ 74.80"
+          docker logs cuenta
+      - name: Iniciar sesión en GitHub Container Registry
+        if: github.ref == 'refs/heads/main' && github.event_name == 'push'
+        uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      - name: Publicar imagen (solo rama main)
+        if: github.ref == 'refs/heads/main' && github.event_name == 'push'
+        run: |
+          docker tag $IMAGEN:${{ github.sha }} $IMAGEN:latest
+          docker push $IMAGEN:${{ github.sha }}
+          docker push $IMAGEN:latest
