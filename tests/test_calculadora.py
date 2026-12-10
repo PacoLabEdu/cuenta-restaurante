@@ -33,7 +33,7 @@ def test_cp01_a_dinero_acepta_montos_validos(texto, esperado):
     assert a_dinero(texto) == esperado
 
 
-@pytest.mark.parametrize("texto", ["", "abc", "1.2.3"])
+@pytest.mark.parametrize("texto", ["", "abc", "1.2.3", "NaN", "Infinity"])
 def test_cp02_a_dinero_rechaza_texto_no_numerico(texto):
     with pytest.raises(ErrorDeCuenta):
         a_dinero(texto)

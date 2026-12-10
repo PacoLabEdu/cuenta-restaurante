@@ -1,0 +1,46 @@
+============================= test session starts ==============================
+platform darwin -- Python 3.14.6, pytest-9.2.0, pluggy-1.7.0 -- /Users/diegopaco/Documents/GitHub/CONTINENTAL/Arq. Empresarial/Construccion de Software/Examen Final/cuenta-restaurante/.venv/bin/python3.14
+cachedir: .pytest_cache
+rootdir: /Users/diegopaco/Documents/GitHub/CONTINENTAL/Arq. Empresarial/Construccion de Software/Examen Final/cuenta-restaurante
+configfile: pytest.ini
+testpaths: tests
+plugins: cov-7.1.0
+collecting ... collected 26 items
+
+tests/test_calculadora.py::test_cp01_a_dinero_acepta_montos_validos[12.50-esperado0] PASSED [  3%]
+tests/test_calculadora.py::test_cp01_a_dinero_acepta_montos_validos[12,50-esperado1] PASSED [  7%]
+tests/test_calculadora.py::test_cp01_a_dinero_acepta_montos_validos[0-esperado2] PASSED [ 11%]
+tests/test_calculadora.py::test_cp02_a_dinero_rechaza_texto_no_numerico[] PASSED [ 15%]
+tests/test_calculadora.py::test_cp02_a_dinero_rechaza_texto_no_numerico[abc] PASSED [ 19%]
+tests/test_calculadora.py::test_cp02_a_dinero_rechaza_texto_no_numerico[1.2.3] PASSED [ 23%]
+tests/test_calculadora.py::test_cp02_a_dinero_rechaza_texto_no_numerico[NaN] PASSED [ 26%]
+tests/test_calculadora.py::test_cp02_a_dinero_rechaza_texto_no_numerico[Infinity] PASSED [ 30%]
+tests/test_calculadora.py::test_cp03_a_dinero_rechaza_montos_negativos PASSED [ 34%]
+tests/test_calculadora.py::test_cp04_subtotal_de_cuenta_vacia_es_cero PASSED [ 38%]
+tests/test_calculadora.py::test_cp05_subtotal_multiplica_precio_por_cantidad PASSED [ 42%]
+tests/test_calculadora.py::test_cp06_subtotal_suma_centimos_sin_error_de_redondeo PASSED [ 46%]
+tests/test_calculadora.py::test_cp07_item_rechaza_cantidad_menor_a_uno[0] PASSED [ 50%]
+tests/test_calculadora.py::test_cp07_item_rechaza_cantidad_menor_a_uno[-1] PASSED [ 53%]
+tests/test_calculadora.py::test_cp08_desglose_igv_de_118_soles PASSED    [ 57%]
+tests/test_calculadora.py::test_cp09_base_mas_igv_reconstruye_el_total PASSED [ 61%]
+tests/test_calculadora.py::test_cp10_propina_dentro_del_rango[0-esperado0] PASSED [ 65%]
+tests/test_calculadora.py::test_cp10_propina_dentro_del_rango[10-esperado1] PASSED [ 69%]
+tests/test_calculadora.py::test_cp10_propina_dentro_del_rango[30-esperado2] PASSED [ 73%]
+tests/test_calculadora.py::test_cp11_propina_fuera_del_rango_es_rechazada[-1] PASSED [ 76%]
+tests/test_calculadora.py::test_cp11_propina_fuera_del_rango_es_rechazada[31] PASSED [ 80%]
+tests/test_calculadora.py::test_cp12_division_exacta_entre_dos PASSED    [ 84%]
+tests/test_calculadora.py::test_cp13_division_no_pierde_centimos PASSED  [ 88%]
+tests/test_calculadora.py::test_cp14_division_rechaza_personas_fuera_de_rango[0] PASSED [ 92%]
+tests/test_calculadora.py::test_cp14_division_rechaza_personas_fuera_de_rango[51] PASSED [ 96%]
+tests/test_calculadora.py::test_cp15_calcular_cuenta_completa PASSED     [100%]
+
+================================ tests coverage ================================
+_______________ coverage: platform darwin, python 3.14.6-final-0 _______________
+
+Name                    Stmts   Miss  Cover   Missing
+-----------------------------------------------------
+cuenta/__init__.py          0      0   100%
+cuenta/calculadora.py      50      0   100%
+-----------------------------------------------------
+TOTAL                      50      0   100%
+============================== 26 passed in 0.06s ==============================
