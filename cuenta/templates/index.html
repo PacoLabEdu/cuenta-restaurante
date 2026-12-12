@@ -7,66 +7,73 @@
   <link rel="stylesheet" href="{{ url_for('static', filename='estilos.css') }}">
 </head>
 <body>
-  <header class="cabecera">
+  <header class="marca">
     <h1>Cuenta Restaurante</h1>
-    <p>Calcule el consumo, el IGV, la propina y cuánto paga cada comensal.</p>
+    <p>Cuenta de la mesa, con IGV, propina y pago por persona</p>
   </header>
 
-  <main class="contenido">
-    <form method="post" class="panel" novalidate>
-      <h2>Pedido de la mesa</h2>
-      <table class="carta">
-        <thead><tr><th>Plato o bebida</th><th class="num">Precio</th><th class="num">Cantidad</th></tr></thead>
-        <tbody>
-        {% for clave, nombre, precio in carta %}
-          <tr>
-            <td><label for="{{ clave }}">{{ nombre }}</label></td>
-            <td class="num">S/ {{ precio }}</td>
-            <td class="num"><input id="{{ clave }}" name="{{ clave }}" type="number" min="0" max="20"
-                 value="{{ valores.get(clave, '0') }}"></td>
-          </tr>
-        {% endfor %}
-        </tbody>
-      </table>
+  <main class="mesa">
+    <form method="post" class="carta" novalidate>
+      <h2>Carta</h2>
+      {% for categoria, platos in carta.items() %}
+      <section>
+        <h3>{{ categoria }}</h3>
+        <ul>
+          {% for plato in platos %}
+          <li>
+            <label for="{{ plato.clave }}">
+              <span class="nombre">{{ plato.nombre }}</span>
+              <span class="guia" aria-hidden="true"></span>
+              <span class="precio">S/ {{ plato.precio }}</span>
+            </label>
+            <input id="{{ plato.clave }}" name="{{ plato.clave }}" type="number" min="0" max="20"
+                   inputmode="numeric" value="{{ valores.get(plato.clave, '0') }}" aria-label="Cantidad de {{ plato.nombre }}">
+          </li>
+          {% endfor %}
+        </ul>
+      </section>
+      {% endfor %}
 
-      <div class="opciones">
+      <div class="ajustes">
         <label>Propina (%)
-          <input name="propina" type="number" min="0" max="30" value="{{ valores.get('propina', '10') }}">
+          <input name="propina" type="number" min="0" max="30" inputmode="numeric" value="{{ valores.get('propina', '10') }}">
         </label>
-        <label>Personas
-          <input name="personas" type="number" min="1" max="50" value="{{ valores.get('personas', '1') }}">
+        <label>Número de personas
+          <input name="personas" type="number" min="1" max="50" inputmode="numeric" value="{{ valores.get('personas', '1') }}">
         </label>
       </div>
       <button type="submit">Calcular cuenta</button>
     </form>
 
-    <section class="panel resultado" aria-live="polite">
-      <h2>Resumen</h2>
+    <aside class="ticket" aria-live="polite">
+      <h2>Cuenta</h2>
       {% if error %}
-        <p class="error" role="alert">{{ error }}</p>
+        <p class="aviso" role="alert">{{ error }}</p>
       {% elif resumen %}
-        <ul class="detalle">
+        <ul class="lineas">
           {% for item in items %}
-            <li><span>{{ item.cantidad }} × {{ item.nombre }}</span><span>S/ {{ item.importe }}</span></li>
+          <li><span>{{ item.cantidad }} × {{ item.nombre }}</span><span>S/ {{ item.importe }}</span></li>
           {% endfor %}
         </ul>
         <dl class="montos">
           <dt>Consumo (IGV incluido)</dt><dd>S/ {{ resumen.consumo }}</dd>
-          <dt class="sec">Base imponible</dt><dd class="sec">S/ {{ resumen.base_imponible }}</dd>
-          <dt class="sec">IGV 18 %</dt><dd class="sec">S/ {{ resumen.igv }}</dd>
+          <dt class="detalle">Base imponible</dt><dd class="detalle">S/ {{ resumen.base_imponible }}</dd>
+          <dt class="detalle">IGV 18 %</dt><dd class="detalle">S/ {{ resumen.igv }}</dd>
           <dt>Propina {{ propina_pct }} %</dt><dd>S/ {{ resumen.propina }}</dd>
           <dt class="total">Total a pagar</dt><dd class="total">S/ {{ resumen.total }}</dd>
         </dl>
         <h3>Pago por persona</h3>
         <ol class="personas">
-          {% for parte in resumen.por_persona %}<li>S/ {{ parte }}</li>{% endfor %}
+          {% for parte in resumen.por_persona %}
+          <li><span>Persona {{ loop.index }}</span><span>S/ {{ parte }}</span></li>
+          {% endfor %}
         </ol>
       {% else %}
-        <p class="vacio">Ingrese las cantidades del pedido y pulse «Calcular cuenta».</p>
+        <p class="vacio">Indique las cantidades de la carta y pulse «Calcular cuenta».</p>
       {% endif %}
-    </section>
+    </aside>
   </main>
 
-  <footer class="pie">Construcción de Software · Examen Final · Diego Franklin Paco Paucar</footer>
+  <footer class="pie">Construcción de Software · Examen Final</footer>
 </body>
 </html>

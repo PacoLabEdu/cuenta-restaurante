@@ -45,3 +45,10 @@ def test_cp20_endpoint_de_salud(cliente):
     r = cliente.get("/salud")
     assert r.status_code == 200
     assert r.get_json() == {"estado": "ok"}
+
+
+def test_cp21_el_pago_por_persona_se_rotula_con_nombre_completo(cliente):
+    r = cliente.post("/", data={"lomo": "2", "ceviche": "1", "propina": "10", "personas": "3"})
+    html = r.get_data(as_text=True)
+    assert all(f"Persona {n}" in html for n in (1, 2, 3))
+    assert "Persona 4" not in html
