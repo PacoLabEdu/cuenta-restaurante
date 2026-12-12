@@ -2,7 +2,7 @@
 from flask import Flask, jsonify, render_template, request
 
 from cuenta.calculadora import ErrorDeCuenta, Item, calcular_cuenta
-from cuenta.carta import CANTIDAD_MAXIMA, CARTA
+from cuenta.carta import CANTIDAD_MAXIMA, CARTA, por_categoria
 
 
 def entero(texto, campo, minimo, maximo):
@@ -18,10 +18,10 @@ def entero(texto, campo, minimo, maximo):
 def leer_pedido(formulario):
     """Convierte el formulario en ítems, propina y número de personas."""
     items = []
-    for clave, nombre, precio in CARTA:
-        cantidad = entero(formulario.get(clave, "0"), nombre, 0, CANTIDAD_MAXIMA)
+    for plato in CARTA:
+        cantidad = entero(formulario.get(plato.clave, "0"), plato.nombre, 0, CANTIDAD_MAXIMA)
         if cantidad:
-            items.append(Item(nombre, precio, cantidad))
+            items.append(Item(plato.nombre, plato.precio, cantidad))
     if not items:
         raise ErrorDeCuenta("Agregue al menos un plato o bebida.")
     propina = entero(formulario.get("propina", "0"), "Propina", 0, 30)
@@ -34,7 +34,7 @@ def crear_app():
 
     @app.get("/")
     def inicio():
-        return render_template("index.html", carta=CARTA, valores={}, resumen=None, error=None)
+        return render_template("index.html", carta=por_categoria(), valores={}, resumen=None, error=None)
 
     @app.post("/")
     def calcular():
@@ -43,9 +43,9 @@ def crear_app():
             items, propina, personas = leer_pedido(request.form)
             resumen = calcular_cuenta(items, propina, personas)
         except ErrorDeCuenta as e:
-            return render_template("index.html", carta=CARTA, valores=valores,
+            return render_template("index.html", carta=por_categoria(), valores=valores,
                                    resumen=None, error=str(e)), 400
-        return render_template("index.html", carta=CARTA, valores=valores,
+        return render_template("index.html", carta=por_categoria(), valores=valores,
                                resumen=resumen, items=items, propina_pct=propina, error=None)
 
     @app.get("/salud")
